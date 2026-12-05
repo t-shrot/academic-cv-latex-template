@@ -1,3 +1,7 @@
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![LaTeX](https://img.shields.io/badge/LaTeX-BibLaTeX-blue)
+[![Example PDF](https://img.shields.io/badge/Preview-PDF-red)](example.pdf)
+
 # Academic CV — automated LaTeX template
 
 This is a reusable two-file academic CV template. All content is placeholder or fictional demonstration data; it contains no real academic record.
@@ -41,6 +45,8 @@ The default is \internalcvfalse. Switch to \internalcvtrue to include manuscript
 **Privacy:** The switch controls the generated PDF only. It does not redact the source bibliography, intermediate files, or confidential grant file. Never publish your filled-in source files if they contain private information. Share only the public PDF.
 
 ## Expected demonstration output
+
+[View the compiled example CV (PDF)](example.pdf)
 
 Public PDF: two journal articles, one conference paper, one accepted paper, and one presentation.
 Internal PDF: the same plus one manuscript under review.
