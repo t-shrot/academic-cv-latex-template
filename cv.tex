@@ -1,0 +1,308 @@
+% ============================================================
+% ACADEMIC CV TEMPLATE -- no real personal or publication data.
+% QUICK START:
+% 1. Keep cv.tex and references.bib together.
+% 2. Edit the PERSONAL SETTINGS below.
+% 3. Replace every \placeholder{...} with your own information.
+% 4. Replace/delete the demonstration entries in references.bib.
+%    Update or remove demonstration \cite{...} commands below.
+% 5. Compile with pdfLaTeX + Biber (see README.md).
+% All examples are illustrative, not real academic achievements.
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[american]{babel}
+\usepackage{csquotes}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+
+% Visible placeholders: replace the entire command when filling in the CV.
+\newcommand*{\placeholder}[1]{\textcolor{gray}{\textless insert #1\textgreater}}
+
+% ---------- PERSONAL SETTINGS: edit these before compiling ----------
+% Use the exact spelling of your name in references.bib.
+% The example name below is fictional and used only to demonstrate bolding.
+\newcommand*{\cvGivenName}{Example}
+\newcommand*{\cvFamilyName}{Author}
+\newcommand*{\cvGivenInitial}{E}
+\newcommand*{\cvGivenInitialDot}{E.}
+% Replace the display placeholders with your own details.
+\newcommand*{\cvName}{\placeholder{full name}}
+\newcommand*{\cvAffiliation}{\placeholder{institution}}
+\newcommand*{\cvEmail}{name@example.org}
+% Replace the following URL and visible label with your own ORCID.
+\newcommand*{\cvOrcidURL}{https://orcid.org/}
+\newcommand*{\cvOrcidLabel}{\placeholder{ORCID identifier}}
+
+% ---------- One uniform citation style for all publications ----------
+\usepackage[
+  backend=biber,
+  style=numeric,
+  sorting=ydnt,        % year descending, then name, then title
+  defernumbers=true,   % independent numbering for each publication category
+  giveninits=true,     % initials instead of given names in bibliography
+  maxbibnames=99,
+  maxcitenames=99,
+  doi=false, url=false, isbn=false, eprint=false
+]{biblatex}
+\addbibresource{references.bib}
+\renewcommand*{\bibfont}{\small}
+\setlength{\bibitemsep}{3pt}
+\DeclareFieldFormat{pages}{#1}   % plain page ranges, no "pp."
+
+
+% --- Make publication titles clickable using DOI or URL ---
+
+\newbibmacro*{titlelink}[1]{%
+  \iffieldundef{doi}
+    {%
+      \iffieldundef{url}
+        {#1}
+        {\href{\thefield{url}}{#1}}%
+    }
+    {\href{https://doi.org/\thefield{doi}}{#1}}%
+}
+
+% Books and other publications
+\DeclareFieldFormat{title}{%
+  \usebibmacro{titlelink}{\mkbibemph{#1}}%
+}
+
+% Articles, conference papers, etc.
+\DeclareFieldFormat
+  [article,inbook,incollection,inproceedings,
+   patent,thesis,unpublished]
+  {title}{%
+  \usebibmacro{titlelink}{\mkbibquote{#1\isdot}}%
+}
+
+% ---------- CV settings ----------
+% Default: public PDF. Change to \internalcvtrue for the internal version.
+\newif\ifinternalcv
+\internalcvfalse
+
+% Automatically bold the CV owner (including legacy initials).
+% Full given names are recommended to avoid ambiguity with coauthors.
+\newcommand*{\cvboldname}[1]{%
+  \ifboolexpr{
+    test {\ifdefequal{\namepartfamily}{\cvFamilyName}}
+    and
+    (test {\ifdefequal{\namepartgiven}{\cvGivenName}}
+     or test {\ifdefequal{\namepartgiven}{\cvGivenInitialDot}}
+     or test {\ifdefequal{\namepartgiven}{\cvGivenInitial}})
+  }{\mkbibbold{#1}}{#1}%
+}
+\AtBeginBibliography{%
+  \renewcommand*{\mkbibnamegiven}[1]{\cvboldname{#1}}%
+  \renewcommand*{\mkbibnamefamily}[1]{\cvboldname{#1}}%
+}
+
+% ---------- Publication classification and numbering ----------
+% Primary type: journal, conference, presentation.
+% Status: published, forthcoming, accepted, underreview, presented.
+% accepted = accepted but not yet assigned to its final publication list;
+% forthcoming = assigned to journal/conference, but not yet published.
+% Extra keywords (research themes, selected, award, etc.) are optional.
+\defbibfilter{cvjournal}{keyword=journal and not keyword=accepted and not keyword=underreview}
+\defbibfilter{cvconference}{keyword=conference and not keyword=accepted and not keyword=underreview}
+\defbibfilter{cvpresentation}{keyword=presentation and not keyword=accepted and not keyword=underreview}
+\defbibfilter{cvaccepted}{keyword=accepted and not keyword=underreview}
+\defbibfilter{cvunderreview}{keyword=underreview}
+
+% Count each entry once, even if Biber supplies multiple reference contexts.
+\newcounter{cvjournal}
+\newcounter{cvconference}
+\newcounter{cvpresentation}
+\newcounter{cvaccepted}
+\newcounter{cvunderreview}
+\AtDataInput{%
+  \ifcsdef{cvseen:\thefield{entrykey}}{}{%
+    \csgdef{cvseen:\thefield{entrykey}}{1}%
+    \ifkeyword{underreview}{\stepcounter{cvunderreview}}{%
+      \ifkeyword{accepted}{\stepcounter{cvaccepted}}{%
+        \ifkeyword{journal}{\stepcounter{cvjournal}}{}%
+        \ifkeyword{conference}{\stepcounter{cvconference}}{}%
+        \ifkeyword{presentation}{\stepcounter{cvpresentation}}{}%
+      }%
+    }%
+  }%
+}
+
+% A bibliography heading is produced only for a nonempty list.
+\defbibheading{cvsubsection}[\refname]{\subsection{#1}}
+\newcommand*{\printcvcategory}[3]{%
+  \begin{refcontext}[labelprefix=#2]
+    \printbibliography[filter=cv#1,heading=cvsubsection,
+      title={#3 (\arabic{cv#1})}]%
+  \end{refcontext}%
+}
+
+% ---------- Section formatting ----------
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.6em}
+\titlespacing*{\subsection}{0pt}{1em}{0.4em}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\pagestyle{plain}
+
+% ---------- Dated entries: "2008--2013   text" ----------
+\newlist{cv}{description}{1}
+\setlist[cv]{leftmargin=3.2cm, labelwidth=3cm, labelsep=0.2cm,
+             align=left, itemsep=3pt, topsep=2pt, parsep=0pt}
+
+% ---------- Numbered items that follow the section number ----------
+\newlist{secenum}{enumerate}{1}
+\setlist[secenum]{label=\thesection.\arabic*, leftmargin=*, labelwidth=1cm,
+                  itemsep=3pt, topsep=2pt, parsep=0pt}
+
+
+\usepackage[hidelinks]{hyperref}
+\begin{document}
+% Assign citation prefixes by keyword, including citations before the lists.
+\assignrefcontextkeyws[labelprefix=J]{journal}
+\assignrefcontextkeyws[labelprefix=C]{conference}
+\assignrefcontextkeyws[labelprefix=P]{presentation}
+\assignrefcontextkeyws[labelprefix=A]{accepted}
+\ifinternalcv
+  \assignrefcontextkeyws[labelprefix=U]{underreview}
+\fi
+\nocite{*}
+
+% ================= Header =================
+\begin{center}
+  {\LARGE\bfseries CURRICULUM VITAE}
+\end{center}
+\begin{tabular}{@{}ll}
+  \underline{Name}: & \cvName \\
+  Affiliation: & \cvAffiliation \\
+  \underline{E-mail}: & \href{mailto:\cvEmail}{\cvEmail} \\
+  ORCID: & \href{\cvOrcidURL}{\cvOrcidLabel} \\
+\end{tabular}
+
+\smallskip
+{\footnotesize Compiled on: \today}
+
+% ================= 1 =================
+% Duplicate or delete \item entries as needed.
+\section{Academic education}
+\begin{cv}
+  \item[\placeholder{years}] \placeholder{doctoral degree and field},
+    \placeholder{university and country}.
+    Dissertation: \emph{\placeholder{title}}.
+    Adviser: \placeholder{name}.
+  \item[\placeholder{years}] \placeholder{master's degree and field},
+    \placeholder{university and country}.
+  \item[\placeholder{years}] \placeholder{bachelor's degree and field},
+    \placeholder{university and country}.
+\end{cv}
+
+% ================= 2 =================
+\section{Academic employment}
+\begin{cv}
+  \item[\placeholder{years}] \placeholder{current academic position},
+    \placeholder{department and institution}.
+  \item[\placeholder{years}] \placeholder{previous academic position},
+    \placeholder{department and institution}.
+\end{cv}
+
+% ================= 3 =================
+\section{Academic research and development activities}
+\subsection{Previous research and development activities}
+\begin{cv}
+  % Cite by BibTeX key, not by a manually maintained publication number.
+  % Delete these demonstration citations when deleting the demo entries.
+  \item[\placeholder{years}] \placeholder{previous research topic}~\cite{demo-journal}.
+\end{cv}
+\subsection{Present research and development activities}
+\placeholder{describe your current research interests and projects}~\cite{demo-conference,demo-forthcoming}.
+
+% ================= 4 =================
+\section{Awards}
+\begin{cv}
+  \item[\placeholder{year}] \placeholder{award, scholarship, or distinction and awarding institution}.
+\end{cv}
+
+% ================= 5 =================
+% Edit references.bib, not these commands, to add publications.
+% Empty categories do not produce a subsection heading.
+% Counts and prefixes J/C/A/U/P are generated automatically.
+\section{List of publications}
+\printcvcategory{journal}{J}{Peer-reviewed journal articles}
+\printcvcategory{conference}{C}{Refereed conference and workshop proceedings}
+\printcvcategory{accepted}{A}{Accepted papers (forthcoming)}
+\ifinternalcv
+  \printcvcategory{underreview}{U}{Manuscripts under review}
+\fi
+\printcvcategory{presentation}{P}{Contributed conference presentations}
+
+% ================= 6 =================
+\section{Academic roles}
+\begin{secenum}
+  \item \placeholder{years}: \placeholder{academic leadership role and institution}.
+  \item \placeholder{years}: \placeholder{committee or advising role}.
+\end{secenum}
+
+% ================= 7 =================
+\section{Positions in conferences}
+\begin{secenum}
+  \item \placeholder{conference role, conference name and years}.
+\end{secenum}
+
+% ================= 8 =================
+\section{Membership in professional/scientific societies}
+\begin{cv}
+  \item[\placeholder{years}] \placeholder{professional society and membership role}.
+\end{cv}
+
+% ================= 9 =================
+\section{Preparation of academic programs}
+\begin{cv}
+  \item[\placeholder{year}] \placeholder{program or course developed and contribution}.
+\end{cv}
+
+% ================= 10 =================
+\section{Editorial roles}
+\begin{cv}
+  \item[\placeholder{years}] \placeholder{editorial appointment or reviewing role}.
+\end{cv}
+
+% ================= 11 =================
+\section{Courses taught}
+\textbf{\placeholder{institution} -- current}
+\begin{cv}
+  \item[\placeholder{years}] \placeholder{degree level and course title}.
+\end{cv}
+
+\textbf{\placeholder{institution} -- past}
+\begin{cv}
+  \item[\placeholder{years}] \placeholder{degree level and course title}.
+\end{cv}
+
+% ================= 12 =================
+\section{Additional activities}
+\begin{cv}
+  \item[\placeholder{years}] \placeholder{academic outreach, volunteering, or other activity}.
+\end{cv}
+
+% OPTIONAL: Add institution-specific sections, such as awarded grants,
+% supervision, invited talks, or professional experience.
+% Duplicate the dated-entry environment used above.
+
+% Optional INTERNAL section. Put the grant entries in list_of_grants.tex
+% (without a document preamble) if you want to use this feature.
+\ifinternalcv
+  \IfFileExists{list_of_grants.tex}{%
+    \section{Grants submitted}
+    \input{list_of_grants.tex}
+  }{}%
+\fi
+
+\end{document}
